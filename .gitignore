@@ -3,7 +3,38 @@
 **/obj/
 **/.vs/
 
+# Segredos e ambiente (nunca versionar)
+.env
+.env.*
+!.env.example
+secrets.json
+*.pfx
+*.pem
+*.key
+appsettings.*.local.json
+
+# Flutter / Dart
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+chat_app/build/
+chat_app/**/local.properties
+chat_app/**/key.properties
+chat_app/**/*.jks
+chat_app/**/*.keystore
+chat_app/**/google-services.json
+chat_app/**/GoogleService-Info.plist
+
+# IDE e ferramentas
+.idea/
+.vscode/
+.claude/settings.local.json
+*.log
+
 # User-specific files
 *.user
 *.suo
 .DS_Store
+
+# Anexos enviados quando a API roda fora do Docker
+chat_server/Apresentacao/arquivos/
