@@ -13,8 +13,8 @@ public abstract class ComandoComRetornoAbstrato<TRequisicao, TResposta>(IValidat
     public async Task<TResposta> Execute(TRequisicao requisicao)
     {
         await _validator.ValidateAndThrowAsync(requisicao);
-        return await ExecuteAsync(requisicao);
+        return await Processe(requisicao);
     }
 
-    protected abstract Task<TResposta> ExecuteAsync(TRequisicao requisicao);
+    protected abstract Task<TResposta> Processe(TRequisicao requisicao);
 }

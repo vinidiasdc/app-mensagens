@@ -1,10 +1,11 @@
 namespace Chat.API.Dominio.Entidades;
 
-public class Usuario(string nome, string login, string senha)
+public class Usuario
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string Nome { get; set; } = nome;
-    public string Login { get; set; } = login;
-    public string Senha { get; set; } = senha;
-    public string? TokenJwt { get; set; }
-};
+    public Guid Id { get; set; }
+    public string NomeUsuario { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string NomeExibicao { get; set; } = string.Empty;
+    public string? SenhaHash { get; set; }
+    public string? GoogleId { get; set; }
+}

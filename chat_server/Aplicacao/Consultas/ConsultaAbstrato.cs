@@ -12,8 +12,8 @@ public abstract class ConsultaAbstrato<TRequisicao, TResposta>(IValidator<TRequi
     public async Task<TResposta?> Execute(TRequisicao requisicao)
     {
         await _validator.ValidateAndThrowAsync(requisicao);
-        return await ExecuteAsync(requisicao);
+        return await Processe(requisicao);
     }
 
-    protected abstract Task<TResposta?> ExecuteAsync(TRequisicao requisicao);
+    protected abstract Task<TResposta?> Processe(TRequisicao requisicao);
 }

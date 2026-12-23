@@ -11,8 +11,8 @@ public abstract class ComandoSemRetornoAbstrato<TRequisicao>(IValidator<TRequisi
     public async Task Execute(TRequisicao requisicao)
     {
         await _validator.ValidateAndThrowAsync(requisicao);
-        await ExecuteAsync(requisicao);
+        await Processe(requisicao);
     }
 
-    protected abstract Task ExecuteAsync(TRequisicao requisicao);
+    protected abstract Task Processe(TRequisicao requisicao);
 }

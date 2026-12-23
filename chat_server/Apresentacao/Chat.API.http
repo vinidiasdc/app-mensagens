@@ -1,0 +1,165 @@
+@host = http://localhost:5000
+
+@senha = Senha123
+
+### 1. Saúde da API
+GET {{host}}/saude
+
+### 2. Cadastro: Ana
+# @name cadastroAna
+POST {{host}}/autenticacao/cadastro
+Content-Type: application/json
+
+{
+  "nomeUsuario": "ana",
+  "email": "ana@exemplo.com",
+  "senha": "{{senha}}"
+}
+
+### 3. Cadastro: Bia
+# @name cadastroBia
+POST {{host}}/autenticacao/cadastro
+Content-Type: application/json
+
+{
+  "nomeUsuario": "bia",
+  "email": "bia@exemplo.com",
+  "senha": "{{senha}}"
+}
+
+### 4. Cadastro: Caio
+# @name cadastroCaio
+POST {{host}}/autenticacao/cadastro
+Content-Type: application/json
+
+{
+  "nomeUsuario": "caio",
+  "email": "caio@exemplo.com",
+  "senha": "{{senha}}"
+}
+
+### 5. Cadastro repetido (esperado 409)
+POST {{host}}/autenticacao/cadastro
+Content-Type: application/json
+
+{
+  "nomeUsuario": "ana",
+  "email": "ana@exemplo.com",
+  "senha": "{{senha}}"
+}
+
+### 6. Cadastro inválido (esperado 400 com lista de erros)
+POST {{host}}/autenticacao/cadastro
+Content-Type: application/json
+
+{
+  "nomeUsuario": "a",
+  "email": "nao-e-email",
+  "senha": "123"
+}
+
+### 7. Login: Ana
+# @name login
+POST {{host}}/autenticacao/login
+Content-Type: application/json
+
+{
+  "email": "ana@exemplo.com",
+  "senha": "{{senha}}"
+}
+
+### 8. Login com senha errada (esperado 401)
+POST {{host}}/autenticacao/login
+Content-Type: application/json
+
+{
+  "email": "ana@exemplo.com",
+  "senha": "senha-errada"
+}
+
+### 9. Login com Google (cole um idToken real obtido pelo app)
+POST {{host}}/autenticacao/google
+Content-Type: application/json
+
+{
+  "idToken": "COLE_AQUI_O_ID_TOKEN"
+}
+
+### 10. Rota protegida sem token (esperado 401)
+GET {{host}}/conversas
+
+### 11. Buscar usuários pelo nome (como Ana)
+GET {{host}}/usuarios?busca=bi&limite=10
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 12. Abrir conversa privada Ana -> Bia
+# @name privada
+POST {{host}}/conversas/privadas
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "destinatarioId": "{{cadastroBia.response.body.$.usuario.id}}"
+}
+
+### 13. Abrir conversa consigo mesma (esperado 400)
+POST {{host}}/conversas/privadas
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "destinatarioId": "{{cadastroAna.response.body.$.usuario.id}}"
+}
+
+### 14. Listar conversas da Ana
+GET {{host}}/conversas
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 15. Histórico da conversa privada (mais recentes; use ?antes=<data ISO> para paginar)
+GET {{host}}/conversas/{{privada.response.body.$.id}}/mensagens?limite=50
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 16. Histórico como Caio, que não participa (esperado 403)
+GET {{host}}/conversas/{{privada.response.body.$.id}}/mensagens
+Authorization: Bearer {{cadastroCaio.response.body.$.token}}
+
+### 17. Criar grupo com a Bia
+# @name grupo
+POST {{host}}/conversas/grupos
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nome": "Time",
+  "participantes": ["{{cadastroBia.response.body.$.usuario.id}}"]
+}
+
+### 18. Listar membros do grupo
+GET {{host}}/conversas/{{grupo.response.body.$.id}}/membros
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 19. Adicionar Caio ao grupo (somente o criador)
+POST {{host}}/conversas/{{grupo.response.body.$.id}}/membros
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "usuarioId": "{{cadastroCaio.response.body.$.usuario.id}}"
+}
+
+### 20. Bia tenta adicionar alguém (esperado 403, ela não é a criadora)
+POST {{host}}/conversas/{{grupo.response.body.$.id}}/membros
+Authorization: Bearer {{cadastroBia.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "usuarioId": "{{cadastroCaio.response.body.$.usuario.id}}"
+}
+
+### 21. Remover Caio do grupo
+DELETE {{host}}/conversas/{{grupo.response.body.$.id}}/membros/{{cadastroCaio.response.body.$.usuario.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 22. Tentar remover a criadora (esperado 400)
+DELETE {{host}}/conversas/{{grupo.response.body.$.id}}/membros/{{cadastroAna.response.body.$.usuario.id}}
+Authorization: Bearer {{login.response.body.$.token}}
