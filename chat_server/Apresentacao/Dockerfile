@@ -22,5 +22,8 @@ RUN dotnet publish "./Chat.API.csproj" -c $BUILD_CONFIGURATION -o /app/publish /
 
 FROM base AS final
 WORKDIR /app
+USER root
+RUN mkdir -p /app/arquivos && chown $APP_UID:$APP_UID /app/arquivos
+USER $APP_UID
 COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "Chat.API.dll"]

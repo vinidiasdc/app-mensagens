@@ -5,15 +5,44 @@ services:
     image: postgres:18
     container_name: db-app-mensagens
     environment:
-      POSTGRES_DB: app_mensagens
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-app_mensagens}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo docker/.env}
     ports:
       - "5432:5432"
     volumes:
       - db-app-mensagens-data:/var/lib/postgresql
-      - ./.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-app_mensagens}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api-app-mensagens:
+    build:
+      context: ../chat_server
+      dockerfile: Apresentacao/Dockerfile
+    container_name: api-app-mensagens
+    depends_on:
+      db-app-mensagens:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Postgres: Host=db-app-mensagens;Port=5432;Database=${POSTGRES_DB:-app_mensagens};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY:?Defina JWT_KEY (mínimo 32 caracteres) no arquivo docker/.env}
+      Jwt__Issuer: ${JWT_ISSUER:-ChatServer}
+      Jwt__Audience: ${JWT_AUDIENCE:-ChatClients}
+      Jwt__ExpiracaoMinutos: ${JWT_EXPIRACAO_MINUTOS:-1440}
+      Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Cors__Origens__0: ${CORS_ORIGEM_0:-http://localhost:3000}
+      Armazenamento__Diretorio: /app/arquivos
+    ports:
+      - "5000:8080"
+    volumes:
+      - api-app-mensagens-arquivos:/app/arquivos
     restart: unless-stopped
 
 volumes:
   db-app-mensagens-data:
+  api-app-mensagens-arquivos:

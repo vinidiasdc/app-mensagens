@@ -5,7 +5,8 @@ CREATE TABLE usuarios (
     nome_usuario     VARCHAR(50)    NOT NULL UNIQUE,
     email            VARCHAR(254)   NOT NULL UNIQUE,
     telefone         VARCHAR(20)    UNIQUE,
-    senha_hash       TEXT           NOT NULL,
+    senha_hash       TEXT,                       -- nulo quando a conta é somente Google
+    google_id        VARCHAR(64)    UNIQUE,      -- 'sub' do idToken do Google
     nome_exibicao    VARCHAR(100)   NOT NULL,
     bio              TEXT,
     url_foto         TEXT,
@@ -13,11 +14,11 @@ CREATE TABLE usuarios (
     ultimo_acesso_em TIMESTAMPTZ,
     criado_em        TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
 
-    CONSTRAINT chk_status_usuario CHECK (status BETWEEN 0 AND 3)
+    CONSTRAINT chk_status_usuario CHECK (status BETWEEN 0 AND 3),
+    CONSTRAINT chk_credencial_usuario CHECK (senha_hash IS NOT NULL OR google_id IS NOT NULL)
 );
 
 CREATE INDEX idx_usuarios_nome_usuario  ON usuarios USING gin (nome_usuario gin_trgm_ops);
-CREATE INDEX idx_usuarios_email         ON usuarios (email);
 
 CREATE TABLE conversas (
     id         UUID     PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -26,10 +27,12 @@ CREATE TABLE conversas (
     descricao  TEXT,
     url_foto   TEXT,
     criado_por UUID     NOT NULL REFERENCES usuarios (id),
+    chave_privada VARCHAR(73) UNIQUE, -- 'idMenor:idMaior' (só conversa privada)
     criado_em  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT chk_tipo_conversa CHECK (tipo BETWEEN 0 AND 1),
-    CONSTRAINT chk_direto_sem_nome  CHECK (tipo != 0 OR nome IS NULL)
+    CONSTRAINT chk_direto_sem_nome  CHECK (tipo != 0 OR nome IS NULL),
+    CONSTRAINT chk_chave_privada    CHECK ((tipo = 0) = (chave_privada IS NOT NULL))
 );
 
 CREATE INDEX idx_conversas_tipo       ON conversas (tipo);
