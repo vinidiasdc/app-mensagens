@@ -15,9 +15,10 @@ Sistema de troca de mensagens em tempo real composto por:
 
 ### 2.1 Cadastro e Autenticação
 
-- **DEVE** permitir que um novo usuário se cadastre informando nome de usuário único e senha.
+- **DEVE** permitir que um novo usuário se cadastre informando nome de usuário único, e-mail único e senha.
+- **DEVE** permitir autenticação e cadastro automático via conta Google (idToken validado no servidor).
 - **DEVE** validar que o nome de usuário não está em uso antes de concluir o cadastro.
-- **DEVE** autenticar o usuário com suas credenciais.
+- **DEVE** autenticar o usuário com e-mail e senha, ou com conta Google.
 - **DEVE** rejeitar o acesso de usuários não autenticados.
 - **DEVE** encerrar a sessão ao detectar credencial expirada ou inválida.
 
@@ -58,9 +59,9 @@ Sistema de troca de mensagens em tempo real composto por:
 
 ### 3.2 Segurança
 
-- **DEVE** armazenar senhas com hash HASHMAC512.
+- **DEVE** armazenar senhas com hash HMAC-SHA512 e salt aleatório por usuário.
 - **DEVE** autenticar e autorizar via JWT, validando assinatura, emissor, público e expiração em cada requisição.
-- **DEVE** ler configurações sensíveis (chave, issuer, audience) via variáveis de ambiente — nunca hardcoded.
+- **DEVE** ler configurações sensíveis (chave, issuer, audience, connection string, Google ClientId) via variáveis de ambiente — nunca hardcoded.
 - **NÃO DEVE** expor detalhes internos de erro (stack trace, mensagens de exceção) em respostas de produção.
 - **DEVE** aplicar CORS restritivo, permitindo apenas origens conhecidas.
 - **NÃO DEVE** expor IDs internos sequenciais — usar UUID/GUID.
@@ -70,13 +71,13 @@ Sistema de troca de mensagens em tempo real composto por:
 - **DEVE** utilizar PostgreSQL.
 - **DEVE** versionar o schema inicial via script SQL no repositório.
 - **DEVE** concentrar toda interação com o banco em repositórios, nunca diretamente nos endpoints ou hub.
-- **DEVE** utilizar índices nas colunas `remetente_id`, `destinatario_id` e `data_envio` para queries de histórico.
+- **DEVE** utilizar índices para queries de histórico: `mensagens (conversa_id, criada_em DESC)` e `mensagens (remetente_id)`.
 
 ### 3.4 Frontend — Flutter
 
 - **DEVE** utilizar o padrão de gerenciamento de estado Cubit (flutter_bloc).
 - **DEVE** seguir arquitetura em camadas: Apresentacao -> Telas/Cubits/Estados, Dominio -> Modelos/Entidades/Enumeradores, Infraestrutura -> Repositorio/Servicos.
-- **DEVE** possuir, inicialmente, as telas: Login, Cadastro, Conversas e Chat.
+- **DEVE** possuir, inicialmente, as telas: Login (e-mail/senha e Google), Cadastro, Conversas e Chat.
 - **DEVE** reconectar automaticamente ao hub em caso de queda de conexão.
 
 ### 3.5 Infraestrutura e Ambiente
